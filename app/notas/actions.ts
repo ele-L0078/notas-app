@@ -8,12 +8,16 @@ import { crearNota, actualizarNota, borrarNota } from "@/lib/notas";
 const esquemaNota = z.object({
   titulo: z.string().trim().min(1, "El título es obligatorio").max(255),
   contenido: z.string().trim().min(1, "El contenido es obligatorio"),
+  latitud: z.string().trim().optional(),
+  longitud: z.string().trim().optional(),
 });
 
 export type EstadoFormularioNota = {
   error: string | null;
   titulo: string;
   contenido: string;
+  latitud?: string;
+  longitud?: string;
 };
 
 export async function crearNotaAction(
@@ -22,14 +26,23 @@ export async function crearNotaAction(
 ): Promise<EstadoFormularioNota> {
   const titulo = String(formData.get("titulo") ?? "");
   const contenido = String(formData.get("contenido") ?? "");
+  const latitud = String(formData.get("latitud") ?? "");
+  const longitud = String(formData.get("longitud") ?? "");
 
-  const resultado = esquemaNota.safeParse({ titulo, contenido });
+  const resultado = esquemaNota.safeParse({
+    titulo,
+    contenido,
+    latitud,
+    longitud,
+  });
 
   if (!resultado.success) {
     return {
       error: resultado.error.issues[0].message,
       titulo,
       contenido,
+      latitud,
+      longitud,
     };
   }
 

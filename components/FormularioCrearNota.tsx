@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { crearNotaAction } from "@/app/notas/actions";
 
@@ -9,7 +9,43 @@ export function FormularioCrearNota() {
     error: null,
     titulo: "",
     contenido: "",
+    latitud: "",
+    longitud: "",
   });
+
+  const [latitud, setLatitud] = useState(estado.latitud ?? "");
+  const [longitud, setLongitud] = useState(estado.longitud ?? "");
+  const [obteniendoUbicacion, setObteniendoUbicacion] = useState(false);
+  const [mensajeUbicacion, setMensajeUbicacion] = useState<string | null>(null);
+
+  function obtenerUbicacion() {
+    if (!("geolocation" in navigator)) {
+      setMensajeUbicacion(
+        "Este navegador no soporta geolocalización."
+      );
+      return;
+    }
+
+    setObteniendoUbicacion(true);
+    setMensajeUbicacion(null);
+
+    navigator.geolocation.getCurrentPosition(
+      (posicion) => {
+        setLatitud(posicion.coords.latitude.toFixed(6));
+        setLongitud(posicion.coords.longitude.toFixed(6));
+        setMensajeUbicacion("Ubicación obtenida.");
+        setObteniendoUbicacion(false);
+      },
+      (error) => {
+        if (error.code === error.PERMISSION_DENIED) {
+          setMensajeUbicacion("Permiso de ubicación denegado.");
+        } else {
+          setMensajeUbicacion("No se pudo obtener la ubicación.");
+        }
+        setObteniendoUbicacion(false);
+      }
+    );
+  }
 
   return (
     <form action={accion} className="mt-4 flex max-w-xl flex-col gap-4">
@@ -37,6 +73,30 @@ export function FormularioCrearNota() {
         placeholder="Contenido"
         className="rounded border p-2"
       />
+      <input type="hidden" name="latitud" value={latitud} />
+      <input type="hidden" name="longitud" value={longitud} />
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={obtenerUbicacion}
+            disabled={obteniendoUbicacion}
+            className="rounded border px-3 py-2 text-sm hover:bg-zinc-100 disabled:opacity-50 dark:hover:bg-zinc-800"
+          >
+            {obteniendoUbicacion
+              ? "Obteniendo ubicación..."
+              : "Adjuntar ubicación"}
+          </button>
+          {latitud && longitud && (
+            <span className="text-sm text-zinc-500">
+              {latitud}, {longitud}
+            </span>
+          )}
+        </div>
+        {mensajeUbicacion && (
+          <p className="text-sm text-zinc-500">{mensajeUbicacion}</p>
+        )}
+      </div>
       <div className="flex flex-wrap gap-3">
         <button
           type="submit"

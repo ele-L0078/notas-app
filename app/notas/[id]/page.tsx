@@ -3,26 +3,53 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { obtenerNota } from "@/lib/notas";
 
-async function Detalle({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+function formatearFecha(fecha: Date) {
+  return fecha.toLocaleDateString("es-MX", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "America/Mexico_City",
+  });
+}
+
+async function DetalleNota({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const nota = await obtenerNota(Number(id));
+  const numeroId = Number(id);
+
+  if (!Number.isInteger(numeroId) || numeroId <= 0) {
+    notFound();
+  }
+
+  const nota = await obtenerNota(numeroId);
+
   if (!nota) {
     notFound();
   }
+
+  const tieneUbicacion = Boolean(nota.latitud && nota.longitud);
+  const urlMapa = tieneUbicacion
+    ? `https://www.google.com/maps?q=${encodeURIComponent(nota.latitud!)},${encodeURIComponent(nota.longitud!)}`
+    : null;
+
   return (
     <>
       <h1 className="text-3xl font-bold">{nota.titulo}</h1>
-      <p className="mt-2">{nota.contenido}</p>
-      <p className="mt-2 text-sm text-zinc-500">
-        {nota.creadaEn.toLocaleDateString("es-MX", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        })}
+      <p className="mt-4 whitespace-pre-wrap">{nota.contenido}</p>
+      {tieneUbicacion && urlMapa && (
+        <p className="mt-3 text-sm text-zinc-500">
+          Ubicación: {nota.latitud}, {nota.longitud} ·{" "}
+          <a
+            href={urlMapa}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline dark:text-blue-400"
+          >
+            Ver en mapa
+          </a>
+        </p>
+      )}
+      <p className="mt-4 text-sm text-zinc-500">
+        {formatearFecha(nota.creadaEn)}
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link
@@ -54,9 +81,9 @@ export default function NotaPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <main className="break-words p-4 md:p-8">
+    <main className="p-4 md:p-8">
       <Suspense fallback={<p>Cargando nota...</p>}>
-        <Detalle params={params} />
+        <DetalleNota params={params} />
       </Suspense>
     </main>
   );

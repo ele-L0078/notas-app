@@ -45,8 +45,15 @@ export async function obtenerNota(id: number): Promise<Nota | undefined> {
 export async function crearNota(datos: {
   titulo: string;
   contenido: string;
+  latitud?: string | null;
+  longitud?: string | null;
 }) {
-  await db.insert(notas).values(datos);
+  await db.insert(notas).values({
+    titulo: datos.titulo,
+    contenido: datos.contenido,
+    latitud: datos.latitud || null,
+    longitud: datos.longitud || null,
+  });
 }
 
 export async function actualizarNota(
