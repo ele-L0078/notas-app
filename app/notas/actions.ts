@@ -10,14 +10,17 @@ const esquemaNota = z.object({
   contenido: z.string().trim().min(1, "El contenido es obligatorio"),
 });
 
-export async function crearNotaAction(formData: FormData) {
+export async function crearNotaAction(
+  _estado: { error: string | null },
+  formData: FormData
+): Promise<{ error: string | null }> {
   const resultado = esquemaNota.safeParse({
     titulo: formData.get("titulo"),
     contenido: formData.get("contenido"),
   });
 
   if (!resultado.success) {
-    throw new Error(resultado.error.issues[0].message);
+    return { error: resultado.error.issues[0].message };
   }
 
   await crearNota(resultado.data);
