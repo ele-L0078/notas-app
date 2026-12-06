@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { RegistroSw } from "@/components/RegistroSw";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,6 +36,7 @@ export default function RootLayout({
             <Link href="/about">Acerca de</Link>
             <Link href="/notas">Notas</Link>
           </nav>
+          <RegistroSw/>
           {children}
         </div>
       </body>
