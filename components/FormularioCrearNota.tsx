@@ -7,6 +7,8 @@ import { crearNotaAction } from "@/app/notas/actions";
 export function FormularioCrearNota() {
   const [estado, accion, pendiente] = useActionState(crearNotaAction, {
     error: null,
+    titulo: "",
+    contenido: "",
   });
 
   return (
@@ -23,6 +25,7 @@ export function FormularioCrearNota() {
         name="titulo"
         required
         maxLength={255}
+        defaultValue={estado.titulo}
         placeholder="Título"
         className="rounded border p-2"
       />
@@ -30,6 +33,7 @@ export function FormularioCrearNota() {
         name="contenido"
         required
         rows={5}
+        defaultValue={estado.contenido}
         placeholder="Contenido"
         className="rounded border p-2"
       />

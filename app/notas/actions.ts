@@ -10,17 +10,27 @@ const esquemaNota = z.object({
   contenido: z.string().trim().min(1, "El contenido es obligatorio"),
 });
 
+export type EstadoFormularioNota = {
+  error: string | null;
+  titulo: string;
+  contenido: string;
+};
+
 export async function crearNotaAction(
-  _estado: { error: string | null },
+  _estado: EstadoFormularioNota,
   formData: FormData
-): Promise<{ error: string | null }> {
-  const resultado = esquemaNota.safeParse({
-    titulo: formData.get("titulo"),
-    contenido: formData.get("contenido"),
-  });
+): Promise<EstadoFormularioNota> {
+  const titulo = String(formData.get("titulo") ?? "");
+  const contenido = String(formData.get("contenido") ?? "");
+
+  const resultado = esquemaNota.safeParse({ titulo, contenido });
 
   if (!resultado.success) {
-    return { error: resultado.error.issues[0].message };
+    return {
+      error: resultado.error.issues[0].message,
+      titulo,
+      contenido,
+    };
   }
 
   await crearNota(resultado.data);
@@ -28,24 +38,32 @@ export async function crearNotaAction(
   redirect("/notas");
 }
 
-export async function actualizarNotaAction(formData: FormData) {
+export async function actualizarNotaAction(
+  _estado: EstadoFormularioNota,
+  formData: FormData
+): Promise<EstadoFormularioNota> {
   const id = Number(formData.get("id"));
+  const titulo = String(formData.get("titulo") ?? "");
+  const contenido = String(formData.get("contenido") ?? "");
+
   if (!Number.isInteger(id) || id <= 0) {
     throw new Error("ID de nota inválido");
   }
 
-  const resultado = esquemaNota.safeParse({
-    titulo: formData.get("titulo"),
-    contenido: formData.get("contenido"),
-  });
+  const resultado = esquemaNota.safeParse({ titulo, contenido });
 
   if (!resultado.success) {
-    throw new Error(resultado.error.issues[0].message);
+    return {
+      error: resultado.error.issues[0].message,
+      titulo,
+      contenido,
+    };
   }
 
   await actualizarNota(id, resultado.data);
   revalidatePath("/notas");
   revalidatePath(`/notas/${id}`);
+  revalidatePath(`/notas/${id}/editar`);
   redirect(`/notas/${id}`);
 }
 
