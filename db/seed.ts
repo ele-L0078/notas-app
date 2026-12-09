@@ -1,19 +1,34 @@
 import "dotenv/config";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { notas } from "./schema";
+import { db } from "./index";
+import { notas, usuarios } from "./schema";
+import { hashearPassword } from "../lib/auth";
 
-const db = drizzle({
-  connection: { connectionString: process.env.DATABASE_URL! },
-});
+async function seed() {
+  const [usuarioDemo] = await db
+    .insert(usuarios)
+    .values({
+      nombre: "Usuario Demo",
+      usuario: "demo",
+      password: hashearPassword("1234"),
+    })
+    .onConflictDoNothing()
+    .returning();
 
-async function main() {
-  await db.insert(notas).values([
-    { titulo: "Comprar café", contenido: "Granos medianos, 1 kg." },
-    { titulo: "Estudiar Next.js", contenido: "Repasar layouts y rutas." },
-    { titulo: "Llamar al médico", contenido: "Pedir cita para el viernes." },
-  ]);
-  console.log("Notas insertadas");
+  if (usuarioDemo) {
+    await db.insert(notas).values([
+      {
+        usuarioId: usuarioDemo.id,
+        titulo: "Bienvenido a Notas App",
+        contenido: "Esta es una nota de ejemplo creada automáticamente.",
+      },
+    ]);
+  }
+
+  console.log("Semilla aplicada correctamente.");
   process.exit(0);
 }
 
-main();
+seed().catch((err) => {
+  console.error("Error al ejecutar seed:", err);
+  process.exit(1);
+});

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { crearNota, actualizarNota, borrarNota } from "@/lib/notas";
+import { obtenerSesion } from "@/lib/auth";
 
 const esquemaNota = z.object({
   titulo: z.string().trim().min(1, "El título es obligatorio").max(255),
@@ -24,6 +25,9 @@ export async function crearNotaAction(
   _estado: EstadoFormularioNota,
   formData: FormData
 ): Promise<EstadoFormularioNota> {
+  const sesion = await obtenerSesion();
+  if (!sesion) redirect("/login");
+
   const titulo = String(formData.get("titulo") ?? "");
   const contenido = String(formData.get("contenido") ?? "");
   const latitud = String(formData.get("latitud") ?? "");
@@ -46,8 +50,9 @@ export async function crearNotaAction(
     };
   }
 
-  await crearNota(resultado.data);
+  await crearNota({ ...resultado.data, usuarioId: sesion.id });
   revalidatePath("/notas");
+  revalidatePath("/reporte");
   redirect("/notas");
 }
 
@@ -55,6 +60,9 @@ export async function actualizarNotaAction(
   _estado: EstadoFormularioNota,
   formData: FormData
 ): Promise<EstadoFormularioNota> {
+  const sesion = await obtenerSesion();
+  if (!sesion) redirect("/login");
+
   const id = Number(formData.get("id"));
   const titulo = String(formData.get("titulo") ?? "");
   const contenido = String(formData.get("contenido") ?? "");
@@ -73,20 +81,25 @@ export async function actualizarNotaAction(
     };
   }
 
-  await actualizarNota(id, resultado.data);
+  await actualizarNota(id, sesion.id, resultado.data);
   revalidatePath("/notas");
+  revalidatePath("/reporte");
   revalidatePath(`/notas/${id}`);
   revalidatePath(`/notas/${id}/editar`);
   redirect(`/notas/${id}`);
 }
 
 export async function borrarNotaAction(formData: FormData) {
+  const sesion = await obtenerSesion();
+  if (!sesion) redirect("/login");
+
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id) || id <= 0) {
     throw new Error("ID de nota inválido");
   }
 
-  await borrarNota(id);
+  await borrarNota(id, sesion.id);
   revalidatePath("/notas");
+  revalidatePath("/reporte");
   redirect("/notas");
 }

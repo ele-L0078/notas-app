@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { obtenerNota } from "@/lib/notas";
+import { obtenerSesion } from "@/lib/auth";
 import { borrarNotaAction } from "@/app/notas/actions";
 
 async function ConfirmarBorrado({
@@ -9,6 +10,9 @@ async function ConfirmarBorrado({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const sesion = await obtenerSesion();
+  if (!sesion) redirect("/login");
+
   const { id } = await params;
   const numeroId = Number(id);
 
@@ -16,7 +20,7 @@ async function ConfirmarBorrado({
     notFound();
   }
 
-  const nota = await obtenerNota(numeroId);
+  const nota = await obtenerNota(numeroId, sesion.id);
 
   if (!nota) {
     notFound();

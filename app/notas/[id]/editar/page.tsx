@@ -1,6 +1,7 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { obtenerNota } from "@/lib/notas";
+import { obtenerSesion } from "@/lib/auth";
 import { FormularioEditarNota } from "@/components/FormularioEditarNota";
 
 async function ContenidoEditar({
@@ -8,6 +9,9 @@ async function ContenidoEditar({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const sesion = await obtenerSesion();
+  if (!sesion) redirect("/login");
+
   const { id } = await params;
   const numeroId = Number(id);
 
@@ -15,7 +19,7 @@ async function ContenidoEditar({
     notFound();
   }
 
-  const nota = await obtenerNota(numeroId);
+  const nota = await obtenerNota(numeroId, sesion.id);
 
   if (!nota) {
     notFound();

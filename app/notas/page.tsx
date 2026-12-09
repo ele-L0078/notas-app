@@ -1,11 +1,19 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { obtenerNotas } from "@/lib/notas";
+import { obtenerSesion } from "@/lib/auth";
 import { TablaNotas } from "@/components/TablaNotas";
 import { BuscadorNotas } from "@/components/BuscadorNotas";
 
-async function ListaNotas({ busqueda }: { busqueda?: string }) {
-  const notas = await obtenerNotas(busqueda);
+async function ListaNotas({
+  usuarioId,
+  busqueda,
+}: {
+  usuarioId: number;
+  busqueda?: string;
+}) {
+  const notas = await obtenerNotas(usuarioId, busqueda);
   const termino = busqueda?.trim() ?? "";
 
   return (
@@ -27,6 +35,9 @@ export default async function NotasPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
+  const sesion = await obtenerSesion();
+  if (!sesion) redirect("/login");
+
   const { q } = await searchParams;
   const busqueda = q ?? "";
 
@@ -45,7 +56,7 @@ export default async function NotasPage({
         </Suspense>
       </div>
       <Suspense key={busqueda} fallback={<p className="mt-4">Cargando notas...</p>}>
-        <ListaNotas busqueda={busqueda} />
+        <ListaNotas usuarioId={sesion.id} busqueda={busqueda} />
       </Suspense>
     </main>
   );

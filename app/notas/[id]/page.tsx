@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { obtenerNota } from "@/lib/notas";
+import { obtenerSesion } from "@/lib/auth";
 
 function formatearFecha(fecha: Date) {
   return fecha.toLocaleDateString("es-MX", {
@@ -13,6 +14,9 @@ function formatearFecha(fecha: Date) {
 }
 
 async function DetalleNota({ params }: { params: Promise<{ id: string }> }) {
+  const sesion = await obtenerSesion();
+  if (!sesion) redirect("/login");
+
   const { id } = await params;
   const numeroId = Number(id);
 
@@ -20,7 +24,7 @@ async function DetalleNota({ params }: { params: Promise<{ id: string }> }) {
     notFound();
   }
 
-  const nota = await obtenerNota(numeroId);
+  const nota = await obtenerNota(numeroId, sesion.id);
 
   if (!nota) {
     notFound();
