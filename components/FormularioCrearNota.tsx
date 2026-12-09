@@ -20,14 +20,12 @@ export function FormularioCrearNota() {
 
   function obtenerUbicacion() {
     if (!("geolocation" in navigator)) {
-      setMensajeUbicacion(
-        "Este navegador no soporta geolocalización."
-      );
+      setMensajeUbicacion("Este navegador no soporta geolocalización.");
       return;
     }
 
     setObteniendoUbicacion(true);
-    setMensajeUbicacion(null);
+    setMensajeUbicacion("Buscando ubicación...");
 
     navigator.geolocation.getCurrentPosition(
       (posicion) => {
@@ -38,11 +36,18 @@ export function FormularioCrearNota() {
       },
       (error) => {
         if (error.code === error.PERMISSION_DENIED) {
-          setMensajeUbicacion("Permiso de ubicación denegado.");
+          setMensajeUbicacion("Permiso de ubicación denegado en el celular.");
+        } else if (error.code === error.TIMEOUT) {
+          setMensajeUbicacion("Tardó mucho en responder el GPS. Intenta de nuevo.");
         } else {
           setMensajeUbicacion("No se pudo obtener la ubicación.");
         }
         setObteniendoUbicacion(false);
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 60000,
       }
     );
   }

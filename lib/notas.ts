@@ -28,8 +28,8 @@ export async function obtenerNotas(busqueda?: string): Promise<Nota[]> {
       and(
         eq(notas.archivada, false),
         or(
-          ilike(notas.titulo, patron, "\\"),
-          ilike(notas.contenido, patron, "\\")
+          ilike(notas.titulo, patron),
+          ilike(notas.contenido, patron)
         )
       )
     )
